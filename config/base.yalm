@@ -1,0 +1,12 @@
+model:
+  norm: bit     # твой выбор
+  pretrained: true
+  num_classes: 14
+training:
+  batch_size: 32
+  lr: 3e-4
+  optimizer: adamw
+  loss: bce_with_logits
+data:
+  path: data/chestmnist_128.npz
+  image_size: 128

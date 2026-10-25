@@ -1,5 +1,5 @@
 model:
-  norm: bit     # твой выбор
+  norm: bit
   pretrained: true
   num_classes: 14
 training:

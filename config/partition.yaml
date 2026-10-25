@@ -1,0 +1,11 @@
+min_size: 500
+seeds: [0, 1, 2]
+scenarios:
+  S0: {alpha: null, beta: null}   # IID, контроль
+  S1: {alpha: 1.0,  beta: null}   # слабая гетерогенность
+  S2: {alpha: 0.3,  beta: null}   # умеренная (основной сценарий)
+  S3: {alpha: 0.1,  beta: 1.0}    # сильная + разный размер клиентов
+grid:
+  - {k: 5,  scenarios: [S0, S1, S2, S3]}
+  - {k: 3,  scenarios: [S2, S3]}
+  - {k: 10, scenarios: [S2, S3]}

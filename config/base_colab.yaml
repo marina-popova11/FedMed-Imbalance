@@ -1,0 +1,18 @@
+model:
+  norm: bit
+  pretrained: true
+  num_classes: 14
+training:
+  batch_size: 32
+  lr: 0.0003
+  optimizer: adamw
+  loss: bce_with_logits
+data:
+  path: /content/drive/MyDrive/chestmnist_128.npz
+  image_size: 128
+fl:
+  rounds: 50
+  local_epochs: 1
+  patience: 5
+  min_delta: 0.0
+  num_workers: 0

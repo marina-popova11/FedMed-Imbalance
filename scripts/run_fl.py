@@ -26,6 +26,7 @@ p.add_argument("--lr", type=float)
 p.add_argument("--patience", type=int)
 p.add_argument("--tag", default="")
 p.add_argument("--debug", action="store_true")
+p.add_argument("--train_seed", type=int)
 args = p.parse_args()
 
 base = yaml.safe_load(open("configs/base.yaml"))
@@ -41,9 +42,17 @@ cfg = {
 
 mu = 0.0 if args.method == "fedavg" else args.mu
 name = "fedavg" if args.method == "fedavg" else f"fedprox-mu{mu}"
-out_dir = f"runs/{name}_{args.scenario}_k{args.k}_s{args.seed}{args.tag}"
 
-set_seed(args.seed)
+out_dir = f"runs/{name}_{args.scenario}_k{args.k}_s{args.seed}{args.tag}"
+if args.train_seed is not None:
+    out_dir += f"_ts{args.train_seed}"
+if args.debug:
+    out_dir += "_debug"
+if os.path.exists(f"{out_dir}/final.json"):          # уже посчитано, пропускаем
+    print("Уже посчитано:", out_dir)
+    raise SystemExit
+
+set_seed(args.train_seed if args.train_seed is not None else args.seed)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
 splits = load_splits(base["data"]["path"])
@@ -54,7 +63,6 @@ if args.debug:                       # быстрый тест: мало дан�
     clients = [c[:200] for c in clients]
     val_ds, test_ds = Subset(val_ds, range(1000)), Subset(test_ds, range(1000))
     cfg["rounds"] = 2
-    out_dir += "_debug"
 
 model = build_model(base["model"]["norm"], pretrained=base["model"]["pretrained"],
                     num_classes=base["model"]["num_classes"]).to(device)

@@ -1,5 +1,5 @@
 min_size: 500
-seeds: [0, 1, 2]
+seeds: [0, 1, 2, 3, 4]
 scenarios:
   S0: {alpha: null, beta: null}   # IID, контроль
   S1: {alpha: 1.0,  beta: null}   # слабая гетерогенность

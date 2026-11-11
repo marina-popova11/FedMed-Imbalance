@@ -1,0 +1,10 @@
+scripts.run_fl --method fedavg --scenario S3 --k 5 --seed 3 --rounds 10
+scripts.run_fl --method fedavg --scenario S3 --k 5 --seed 4 --rounds 10
+scripts.run_fl --method fedavg --scenario S2 --k 10 --seed 3 --rounds 10
+scripts.run_fl --method fedavg --scenario S2 --k 10 --seed 4 --rounds 10
+scripts.run_fl --method fedprox --mu 0.0001 --scenario S3 --k 5 --seed 3 --rounds 10 --tag _m0_0001
+scripts.run_fl --method fedprox --mu 0.0001 --scenario S3 --k 5 --seed 4 --rounds 10 --tag _m0_0001
+scripts.run_fl --method fedprox --mu 0.0001 --scenario S2 --k 10 --seed 3 --rounds 10 --tag _m0_0001
+scripts.run_fl --method fedprox --mu 0.0001 --scenario S2 --k 10 --seed 4 --rounds 10 --tag _m0_0001
+
+# после этого запуска, меняем compare_methods

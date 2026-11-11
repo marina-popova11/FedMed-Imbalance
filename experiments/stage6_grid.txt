@@ -1,0 +1,23 @@
+# арена 1: S3, k=5, seed 0
++ scripts.run_fl --method fedprox --mu 0.0001 --scenario S3 --k 5 --seed 0
++ scripts.run_fl --method fedprox --mu 0.001 --scenario S3 --k 5 --seed 0
++ scripts.run_fl --method fedprox --mu 0.01 --scenario S3 --k 5 --seed 0
+scripts.run_fl --method fedprox --mu 0.1 --scenario S3 --k 5 --seed 0
+# арена 2: S2, k=10, seed 0
+scripts.run_fl --method fedprox --mu 0.0001 --scenario S2 --k 10 --seed 0
+scripts.run_fl --method fedprox --mu 0.001 --scenario S2 --k 10 --seed 0
+scripts.run_fl --method fedprox --mu 0.01 --scenario S2 --k 10 --seed 0
+scripts.run_fl --method fedprox --mu 0.1 --scenario S2 --k 10 --seed 0
+
+# лучшие мю на предыдущем этапе
+scripts.run_fl --method fedprox --mu <μ_S3> --scenario S3 --k 5 --seed 1 --rounds 10
+scripts.run_fl --method fedprox --mu <μ_S3> --scenario S3 --k 5 --seed 2 --rounds 10
+scripts.run_fl --method fedprox --mu <μ_S2k10> --scenario S2 --k 10 --seed 1 --rounds 10
+scripts.run_fl --method fedprox --mu <μ_S2k10> --scenario S2 --k 10 --seed 2 --rounds 10
+
+# также:
++ scripts.run_fl --method fedavg --scenario S0 --k 5 --seed 0 --tag full
++ scripts.run_fl --method fedavg --scenario S2 --k 10 --seed 1
+scripts.run_fl --method fedavg --scenario S2 --k 10 --seed 2
+scripts.run_fl --method fedavg --scenario S3 --k 5 --seed 1
+scripts.run_fl --method fedavg --scenario S3 --k 5 --seed 2

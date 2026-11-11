@@ -26,22 +26,26 @@ def run_federated(model, train_ds, val_ds, test_ds, clients, mu_fn, cfg, out_dir
     rounds_log, clients_log = [], []
     t_start = time.time()
 
+    prev_drift = None
     for t in range(1, cfg["rounds"] + 1):
         t0 = time.time()
         model.load_state_dict(global_state)
         global_params = [p.detach().clone() for p in model.parameters()]
 
-        states = []
+        states, drifts = [], []
+
         for i, idx in enumerate(clients):
-            model.load_state_dict(global_state)          # каждый клиент стартует с глобальной модели
-            mu = mu_fn(client=i, round=t)
+            model.load_state_dict(global_state)
+            mu = mu_fn(client=i, round=t, prev_drift=prev_drift)
             info = local_train(model, global_params, train_ds, idx, mu,
                                cfg["local_epochs"], cfg["lr"], cfg["batch_size"],
                                device, cfg["num_workers"])
             states.append(to_cpu_state(model))
+            drifts.append(info["drift"])
             clients_log.append({"round": t, "client": i, "n": info["n"], "mu": mu,
                                 "loss": info["loss"], "drift": info["drift"]})
 
+        prev_drift = np.array(drifts)
         global_state = weighted_average(states, weights)
         del states
         model.load_state_dict(global_state)

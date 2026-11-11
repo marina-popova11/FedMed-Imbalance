@@ -9,13 +9,14 @@ from torch.utils.data import Subset
 
 from src.data.chestmnist import load_splits
 from src.data.partition import load_partition
-from src.fl.adaptive_mu import FixedMu
+from src.fl.adaptive_mu import FixedMu, SizeMu, DriftMu, LabelMu
+from src.data.partition import primary_labels, jsd
 from src.fl.server import run_federated
 from src.models.res_net_gn import build_model
 from src.utils.seed import set_seed
 
 p = argparse.ArgumentParser()
-p.add_argument("--method", choices=["fedavg", "fedprox"], required=True)
+p.add_argument("--method", choices=["fedavg", "fedprox", "adaptive"], required=True)  # было два значения
 p.add_argument("--mu", type=float, default=0.0)
 p.add_argument("--scenario", default="S2")
 p.add_argument("--k", type=int, default=5)
@@ -27,6 +28,9 @@ p.add_argument("--patience", type=int)
 p.add_argument("--tag", default="")
 p.add_argument("--debug", action="store_true")
 p.add_argument("--train_seed", type=int)
+p.add_argument("--strategy", choices=["size", "drift", "label"])
+p.add_argument("--mu0", type=float, default=1e-3)
+p.add_argument("--beta", type=float, default=1.0)
 args = p.parse_args()
 
 base = yaml.safe_load(open("configs/base.yaml"))
@@ -43,15 +47,6 @@ cfg = {
 mu = 0.0 if args.method == "fedavg" else args.mu
 name = "fedavg" if args.method == "fedavg" else f"fedprox-mu{mu}"
 
-out_dir = f"runs/{name}_{args.scenario}_k{args.k}_s{args.seed}{args.tag}"
-if args.train_seed is not None:
-    out_dir += f"_ts{args.train_seed}"
-if args.debug:
-    out_dir += "_debug"
-if os.path.exists(f"{out_dir}/final.json"):          # уже посчитано, пропускаем
-    print("Уже посчитано:", out_dir)
-    raise SystemExit
-
 set_seed(args.train_seed if args.train_seed is not None else args.seed)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -66,9 +61,34 @@ if args.debug:                       # быстрый тест: мало дан�
 
 model = build_model(base["model"]["norm"], pretrained=base["model"]["pretrained"],
                     num_classes=base["model"]["num_classes"]).to(device)
+if args.method == "adaptive":
+    mu, name = args.mu0, f"adaptive-{args.strategy}"
+    if args.strategy == "size":
+        mu_fn = SizeMu([len(c) for c in clients], args.mu0)
+    elif args.strategy == "drift":
+        mu_fn = DriftMu(args.mu0)
+    else:
+        y = train_ds.labels
+        prim = primary_labels(y)
+        G = y.shape[1] + 1
+        glob = np.bincount(prim, minlength=G) / len(prim)
+        J = [jsd(np.bincount(prim[c], minlength=G) / len(c), glob) for c in clients]
+        mu_fn = LabelMu(J, args.mu0, args.beta)
+else:
+    mu_fn = FixedMu(mu)
+
+out_dir = f"runs/{name}_{args.scenario}_k{args.k}_s{args.seed}{args.tag}"
+if args.train_seed is not None:
+    out_dir += f"_ts{args.train_seed}"
+if args.debug:
+    out_dir += "_debug"
+
+if os.path.exists(f"{out_dir}/final.json"):
+    print("Уже посчитано:", out_dir)
+    raise SystemExit
 
 os.makedirs(out_dir, exist_ok=True)
 json.dump({**cfg, "mu": mu, "method": args.method, "scenario": args.scenario,
            "k": args.k, "seed": args.seed}, open(f"{out_dir}/config.json", "w"), indent=2)
 
-run_federated(model, train_ds, val_ds, test_ds, clients, FixedMu(mu), cfg, out_dir, device)
+run_federated(model, train_ds, val_ds, test_ds, clients, mu_fn, cfg, out_dir, device)

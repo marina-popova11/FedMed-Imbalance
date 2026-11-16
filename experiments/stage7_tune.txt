@@ -1,0 +1,6 @@
+scripts.run_fl --method adaptive --strategy size  --mu0 0.0003 --scenario S3 --k 5 --seed 2 --rounds 10 --tag _mu0_0003
+scripts.run_fl --method adaptive --strategy size  --mu0 0.001  --scenario S3 --k 5 --seed 2 --rounds 10 --tag _mu0_001
+scripts.run_fl --method adaptive --strategy drift --mu0 0.0003 --scenario S3 --k 5 --seed 2 --rounds 10 --tag _mu0_0003
+scripts.run_fl --method adaptive --strategy drift --mu0 0.001  --scenario S3 --k 5 --seed 2 --rounds 10 --tag _mu0_001
+scripts.run_fl --method adaptive --strategy label --mu0 0.001 --beta 1  --scenario S3 --k 5 --seed 2 --rounds 10 --tag _mu0_001_b1
+scripts.run_fl --method adaptive --strategy label --mu0 0.001 --beta -1 --scenario S3 --k 5 --seed 2 --rounds 10 --tag _mu0_001_bm1

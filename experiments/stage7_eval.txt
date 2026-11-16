@@ -1,0 +1,8 @@
+scripts.run_fl --method adaptive --strategy <S> --mu0 0.0001 --scenario S3 --k 5 --seed 0 --rounds 10 --tag <T>
+
+scripts.run_fl --method adaptive --strategy <S> --mu0 0.0001 --scenario S3 --k 5 --seed 1 --rounds 10 --tag <T>
+
+scripts.run_fl --method adaptive --strategy <S> --mu0 0.0001 --scenario S3 --k 5 --seed 3 --rounds 10 --tag <T>
+
+scripts.run_fl --method adaptive --strategy <S> --mu0 0.0001 --scenario S3 --k 5 --seed 4 --rounds 10 --tag <T>
+

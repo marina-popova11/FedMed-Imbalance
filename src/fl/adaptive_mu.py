@@ -38,3 +38,27 @@ class LabelMu:
 
     def __call__(self, client, round, prev_drift=None):
         return float(self.mu[client])
+
+class MatchedMu:
+    """Контроль: одинаковый μ у всех, равный средневзвешенному (по числу снимков) μ стратегии size."""
+    def __init__(self, sizes, mu0):
+        s = np.asarray(sizes, dtype=float)
+        m = mu0 * s / s.mean()
+        self.mu = float(np.sum(s / s.sum() * m))
+
+    def __call__(self, client, round, prev_drift=None):
+        return self.mu
+
+
+class AntiSizeMu:
+    """Контроль: те же значения μ, что у size, но в обратном порядке (большой μ у малого клиента)."""
+    def __init__(self, sizes, mu0):
+        s = np.asarray(sizes, dtype=float)
+        m = mu0 * s / s.mean()
+        order = np.argsort(s)
+        anti = np.empty_like(m)
+        anti[order] = np.sort(m)[::-1]
+        self.mu = anti
+
+    def __call__(self, client, round, prev_drift=None):
+        return float(self.mu[client])

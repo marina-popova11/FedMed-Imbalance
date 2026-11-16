@@ -15,4 +15,4 @@ fl:
   local_epochs: 1
   patience: 3
   min_delta: 0.0
-  num_workers: 2
+  num_workers: 0

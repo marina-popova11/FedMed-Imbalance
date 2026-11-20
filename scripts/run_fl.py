@@ -9,7 +9,7 @@ from torch.utils.data import Subset
 
 from src.data.chestmnist import load_splits
 from src.data.partition import load_partition
-from src.fl.adaptive_mu import FixedMu, SizeMu, DriftMu, LabelMu
+from src.fl.adaptive_mu import FixedMu, SizeMu, DriftMu, LabelMu, MatchedMu, AntiSizeMu
 from src.data.partition import primary_labels, jsd
 from src.fl.server import run_federated
 from src.models.res_net_gn import build_model
@@ -29,7 +29,7 @@ def main():
     p.add_argument("--tag", default="")
     p.add_argument("--debug", action="store_true")
     p.add_argument("--train_seed", type=int)
-    p.add_argument("--strategy", choices=["size", "drift", "label"])
+    p.add_argument("--strategy", choices=["size", "drift", "label", "matched", "anti"])
     p.add_argument("--mu0", type=float, default=1e-3)
     p.add_argument("--beta", type=float, default=1.0)
     args = p.parse_args()
@@ -71,6 +71,10 @@ def main():
             mu_fn = SizeMu([len(c) for c in clients], args.mu0)
         elif args.strategy == "drift":
             mu_fn = DriftMu(args.mu0)
+        elif args.strategy == "matched":
+            mu_fn = MatchedMu([len(c) for c in clients], args.mu0)
+        elif args.strategy == "anti":
+            mu_fn = AntiSizeMu([len(c) for c in clients], args.mu0)
         else:
             y = train_ds.labels
             prim = primary_labels(y)

@@ -62,3 +62,15 @@ class AntiSizeMu:
 
     def __call__(self, client, round, prev_drift=None):
         return float(self.mu[client])
+
+class ExcessMu:
+    """μ_i = mu_max * max(0, w_i - 1/k) / max_j(w_j - 1/k): штрафуем только клиентов
+    с долей данных выше средней, самый крупный получает mu_max."""
+    def __init__(self, sizes, mu_max):
+        s = np.asarray(sizes, dtype=float)
+        w = s / s.sum()
+        ex = np.maximum(0.0, w - 1.0 / len(s))
+        self.mu = mu_max * ex / ex.max() if ex.max() > 0 else np.zeros_like(w)
+
+    def __call__(self, client, round, prev_drift=None):
+        return float(self.mu[client])

@@ -19,7 +19,9 @@ def run_federated(model, train_ds, val_ds, test_ds, clients, mu_fn, cfg, out_dir
     val_loader = DataLoader(val_ds, batch_size=128, shuffle=False, num_workers=cfg["num_workers"])
 
     sizes = np.array([len(c) for c in clients], dtype=float)
-    weights = (sizes / sizes.sum()).tolist()
+    power = cfg.get("agg_power", 1.0)
+    w = sizes ** power
+    weights = (w / w.sum()).tolist()
 
     global_state = to_cpu_state(model)
     best_auc, best_round, best_state, bad = -1.0, 0, None, 0

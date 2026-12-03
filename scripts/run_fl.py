@@ -9,7 +9,7 @@ from torch.utils.data import Subset
 
 from src.data.chestmnist import load_splits
 from src.data.partition import load_partition
-from src.fl.adaptive_mu import FixedMu, SizeMu, DriftMu, LabelMu, MatchedMu, AntiSizeMu
+from src.fl.adaptive_mu import FixedMu, SizeMu, DriftMu, LabelMu, MatchedMu, AntiSizeMu, ExcessMu
 from src.data.partition import primary_labels, jsd
 from src.fl.server import run_federated
 from src.models.res_net_gn import build_model
@@ -29,9 +29,10 @@ def main():
     p.add_argument("--tag", default="")
     p.add_argument("--debug", action="store_true")
     p.add_argument("--train_seed", type=int)
-    p.add_argument("--strategy", choices=["size", "drift", "label", "matched", "anti"])
+    p.add_argument("--strategy", choices=["size", "drift", "label", "matched", "anti", "excess"])
     p.add_argument("--mu0", type=float, default=1e-3)
     p.add_argument("--beta", type=float, default=1.0)
+    p.add_argument("--agg_power", type=float, default=1.0)
     args = p.parse_args()
 
     base = yaml.safe_load(open("config/base.yaml"))
@@ -46,6 +47,7 @@ def main():
         "strategy": args.strategy,
         "mu0": args.mu0,
         "beta": args.beta,
+        "agg_power": args.agg_power,
     }
 
     mu = 0.0 if args.method == "fedavg" else args.mu
@@ -75,6 +77,8 @@ def main():
             mu_fn = MatchedMu([len(c) for c in clients], args.mu0)
         elif args.strategy == "anti":
             mu_fn = AntiSizeMu([len(c) for c in clients], args.mu0)
+        elif args.strategy == "excess":
+            mu_fn = ExcessMu([len(c) for c in clients], args.mu0)  # --mu0 здесь означает μ_max
         else:
             y = train_ds.labels
             prim = primary_labels(y)

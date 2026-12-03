@@ -11,10 +11,12 @@ os.makedirs("results/figures", exist_ok=True)
 BASES = ("runs", "results/runs_light")
 TEMPL = {
     "FedAvg": "fedavg_{sc}_k{k}_s{s}",
-    "FedProx 1e-4": "fedprox_{sc}_k{k}_s{s}_m0_0001",
+    "FedAvg √n": "fedavg_{sc}_k{k}_s{s}_aggp0_5",
+    # "FedProx 1e-4": "fedprox_{sc}_k{k}_s{s}_m0_0001",
     "Adaptive (size)": "adaptive_{sc}_k{k}_s{s}_size_mu0_0001",
+    "Adaptive (size_aggp)": "adaptive_{sc}_k{k}_s{s}_size_mu0_0001_aggp0_5",
 }
-COLORS = {"FedAvg": "tab:gray", "FedProx 1e-4": "tab:blue", "Adaptive (size)": "tab:red"}
+COLORS = {"FedAvg": "tab:gray", "FedAvg √n": "tab:green", "Adaptive (size_aggp)": "tab:blue", "Adaptive (size)": "tab:red"} #"FedProx 1e-4": "tab:blue"
 
 
 def path(run, name):
@@ -129,9 +131,9 @@ def per_label(sc, k, seeds):
 
 
 if __name__ == "__main__":
-    curves("S3", 5, [0, 1, 2, 3, 4])
+    curves("S3", 5, [0, 1, 2, 3, 4, 5, 6, 7, 8])
     curves("S2", 10, [0, 1, 2, 3, 4])
-    bars("S3", 5, [0, 1, 2, 3, 4])
+    bars("S3", 5, [0, 1, 2, 3, 4, 5, 6, 7, 8])
     bars("S2", 10, [0, 1, 2, 3, 4])
     clients_plot("adaptive_S3_k5_s1_size_mu0_0001")
     drift_table("S3", 5, 1)

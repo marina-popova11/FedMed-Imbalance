@@ -14,6 +14,8 @@ def make_label(r):
     try:
         if r.method == "fedavg" and r.tag == "":
             return "fedavg"
+        if r.method == "fedavg" and r.tag.startswith("_aggp"):
+            return "fedavg_agg" + r.tag
         if r.method == "fedprox":                       # _m0_0001 -> μ = 0.0001
             mu = float(r.tag.replace("_m", "", 1).replace("_", "."))
             return f"fedprox({mu:g})"
@@ -29,7 +31,10 @@ df = df[df.label.notna()].copy()
 
 # >>> оставляем только fedavg, fedprox(0.0001) и adaptive* <<<
 KEEP = ("fedavg", "fedprox(0.0001)")
-df = df[df.label.isin(KEEP) | df.label.str.startswith("adaptive")]
+df = df[df.label.isin(KEEP)
+    | df.label.str.startswith("fedavg_agg")
+    | df.label.str.startswith("adaptive")
+]
 
 # --- предупреждение о дубликатах ---
 dup = df.groupby(["label", "scenario", "k", "seed"]).size()
@@ -42,11 +47,11 @@ if len(dup):
 VIEWS = {
     # 1) базовые методы на всех seed
     "все seed (базовые)": (
-        {("S3", 5): [0, 1, 2, 3, 4], ("S2", 10): [0, 1, 2, 3, 4]}, "base"),
+        {("S3", 5): [0, 1, 2, 3, 4, 5, 6, 7, 8], ("S2", 10): [0, 1, 2, 3, 4]}, "base"),
 
     # 2) held-out для adaptive: S3 без seed подбора (2), S2 — все seed
     "held-out (adaptive без S3 seed 2)": (
-        {("S3", 5): [0, 1, 3, 4], ("S2", 10): [0, 1, 2, 3, 4]}, "adaptive"),
+        {("S3", 5): [0, 1, 3, 4, 5, 6, 7, 8], ("S2", 10): [0, 1, 2, 3, 4]}, "adaptive"),
 
     # 3) held-out только на S3 seed 2 (seed подбора, для диагностики)
     "held-out только S3 seed 2 (диагностика)": (
